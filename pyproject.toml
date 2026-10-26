@@ -5,7 +5,7 @@
 [tool.uv]
 package = false
 exclude-newer = "2026-10-06T00:00:00Z"
-required-version = ">=0.12.0"
+required-version = ">=0.13.5"
 constraint-dependencies = ["urllib3>=2.8.0"]
 
 [tool.uv.workspace]

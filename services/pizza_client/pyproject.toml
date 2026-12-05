@@ -19,6 +19,11 @@ dependencies = [
 [tool.uv.sources]
 pizza-shared = { workspace = true }
 
+[tool.pytest_env]
+PIZZA_SOURCE = "fixture"
+PIZZA_FIXTURE_PATH = "services/pizza_client/tests/data/pizzerias.json"
+
+
 [tool.deptry]
 per_rule_ignores = { DEP003 = ["pizza_client", "pizza_shared"] }
 

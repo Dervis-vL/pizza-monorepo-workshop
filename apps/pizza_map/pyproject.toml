@@ -23,9 +23,15 @@ pizza-map = "pizza_map.app:main"
 pizza-client = { workspace = true }
 pizza-shared = { workspace = true }
 
+# --- pytest -----------------------------------------------------------------
+[tool.pytest_env]
+PIZZA_SOURCE = "fixture"
+
+# --- DEPTRY -----------------------------------------------------------------
 [tool.deptry]
 per_rule_ignores = { DEP003 = ["pizza_map", "pizza_client", "pizza_shared"] }
 
+# --- VERSIONING -----------------------------------------------------------------
 [tool.bumpversion]
 current_version = "0.1.0"
 commit          = true

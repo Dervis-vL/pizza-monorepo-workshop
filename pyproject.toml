@@ -47,6 +47,9 @@ addopts = [
 ]
 filterwarnings = ["error"]
 
+[tool.pytest_env]
+merge_nested = true
+
 # --- coverage ---------------------------------------------------------------
 [tool.coverage.run]
 branch = true

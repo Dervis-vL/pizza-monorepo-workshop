@@ -14,6 +14,12 @@
 # pytest and coverage would stop finding the ROOT config, which is exactly
 # the single-standard property a monorepo is for.
 #
+# Test env vars: the root [tool.pytest_env] sets merge_nested = true, so
+# pytest-env merges the root table with the [tool.pytest_env] tables on the
+# way down to the path pytest is given (member value wins per key). One
+# member per process means one member's vars, never a sibling's. Running
+# several members in ONE pytest process is refused by pytest-env, by design.
+#
 # Parallel is the default. Pass --no-parallel to run them one at a time.
 # =============================================================================
 
@@ -71,12 +77,13 @@ test *args:
         # missing on macos' /bin/bash 3.2.
         i=0
         for d in "${dirs[@]}"; do
-            member="$(basename "$d")"
+            d="${d%/}"
+            key="${d//\//-}"  # full path, not basename: apps/api and services/api must not collide
             (
                 rc=0
                 {{ _just }} test-member "$d" ${flags[@]+"${flags[@]}"} \
-                    > "$logs/${member}.log" 2>&1 || rc=$?
-                echo "$rc" > "$logs/${member}.rc"
+                    > "$logs/${key}.log" 2>&1 || rc=$?
+                echo "$rc" > "$logs/${key}.rc"
             ) &
             i=$(( i + 1 ))
             (( i % jobs == 0 )) && wait
@@ -86,10 +93,11 @@ test *args:
         # Printed per member after the fact, because parallel output would
         # interleave and a failure could not be attributed.
         for d in "${dirs[@]}"; do
-            member="$(basename "$d")"
-            printf '\n═══ %s ═══\n' "$member"
-            [[ -f "$logs/${member}.log" ]] && cat "$logs/${member}.log"
-            rc="$(cat "$logs/${member}.rc" 2>/dev/null || echo 1)"
+            d="${d%/}"
+            key="${d//\//-}"
+            printf '\n═══ %s ═══\n' "$d"
+            [[ -f "$logs/${key}.log" ]] && cat "$logs/${key}.log"
+            rc="$(cat "$logs/${key}.rc" 2>/dev/null || echo 1)"
             if (( rc != 0 )); then
                 failed+=("$d")
             fi
@@ -116,7 +124,8 @@ test-member member *args:
     #!/usr/bin/env bash
 
     project="{{ member }}"
-    member="$(basename "$project")"
+    project="${project%/}"
+    member="${project//\//-}"  # full path, not basename: apps/api and services/api must not collide
 
     if [[ ! -d "$project/" ]]; then
         echo -e "{{ red }}💥 '$project' is not a workspace member directory...{{ nc }}" >&2
@@ -136,26 +145,22 @@ test-member member *args:
         exit 1
     fi
 
-    # Only THIS member's env file is loaded
-    env_args=()
-    if [[ -f "$project/tests/vars.env" ]]; then
-        env_args+=("--env-file" "$project/tests/vars.env")
-    fi
-
-    echo -e "{{ green }}🧪 Running tests for {{ nc }}${member}{{ nc }}"
+    echo -e "{{ green }}🧪 Running tests for {{ nc }}${project}{{ nc }}"
 
     mkdir -p "{{ _cov_data }}"
 
     # One process per member: --cov only sees this member's module, and only
     # this member's tests exercise it. No borrowed coverage from siblings.
+    # The member's test path is also what tells pytest-env which
+    # [tool.pytest_env] tables to merge (see the header).
     COVERAGE_FILE="{{ _cov_data }}/${member}.coverage" \
-    {{ run }} --no-sync ${env_args[@]+"${env_args[@]}"} \
+    {{ run }} --no-sync \
         pytest "$project/tests" \
         {{ args }} \
         "--cov=$project/src" \
         "--junitxml=$project/test-report.xml"
 
-    echo -e "{{ green }}✓ Tests passed for {{ nc }}${member}{{ nc }}"
+    echo -e "{{ green }}✓ Tests passed for {{ nc }}${project}{{ nc }}"
 
 
 [doc("Combine per-member coverage data into one report (coverage.xml for CI).")]

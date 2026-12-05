@@ -4,7 +4,6 @@
 # --- uv ---------------------------------------------------------------------
 [tool.uv]
 package = false
-exclude-newer = "2026-10-06T00:00:00Z"
 required-version = ">=0.13.5"
 constraint-dependencies = ["urllib3>=2.8.0"]
 
@@ -25,7 +24,7 @@ ignore = []
 dev = [
     "pytest>=9.0.2",
     "pytest-cov>=7.1.0",
-    "pytest-env>=1.7.0",
+    "pytest-env>=1.9.0",
     "mypy>=2.0.0",
     "ruff>=0.15.12",
     "deptry>=0.25.1",

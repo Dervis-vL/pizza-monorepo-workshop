@@ -27,15 +27,15 @@ def load_pizzerias(source_name: str) -> list[Pizzeria]:
     return pizzeria_source(settings).read_pizzerias()
 
 
-settings = ClientSettings()
+client_settings = ClientSettings()
 with st.sidebar:
     st.header("Filters")
-    source_name = st.radio(
-        "Source", ["fixture", "http"], index=0 if settings.source == "fixture" else 1
+    source_name_var = st.radio(
+        "Source", ["fixture", "http"], index=0 if client_settings.source == "fixture" else 1
     )
 
 try:
-    pizzerias = load_pizzerias(source_name)
+    pizzerias = load_pizzerias(source_name=source_name_var)
 except Exception as exc:  # noqa: BLE001
     st.error(f"Could not load pizzerias: {exc}")
     st.stop()
@@ -50,7 +50,7 @@ left.metric("Pizzerias", len(pizzerias))
 middle.metric("On the map", len(shown))
 right.metric("Countries", len(views.countries(shown)))
 
-st_folium(views.build_map(shown), height=constants.MAP_HEIGHT, width="stretch", returned_objects=[])
+st_folium(views.build_map(shown), height=constants.MAP_HEIGHT, returned_objects=[])
 
 st.divider()
 st.caption("Data: 50 Top Pizza. Coordinates are approximate. Bring an appetite.")

@@ -15,11 +15,11 @@ check-lint *members=".":
     {{ run }} ruff format --check {{ members }}
     @echo "{{ green }}✓ Lint passed.{{ nc }}"
 
-[doc("Type check every member (mypy).")]
+[doc("Type check every member (ty).")]
 [group("Quality Checks")]
-check-type *members=_modules:
+check-type *members=_members:
     @echo "{{ green }}🔍 Type checking...{{ nc }}"
-    {{ run }} mypy {{ prepend('-p ', members) }}
+    {{ run }} ty check {{ members }}
     @echo "{{ green }}✓ Types passed.{{ nc }}"
 
 
